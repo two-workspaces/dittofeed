@@ -14,6 +14,11 @@ RUN ! ldd /usr/local/bin/node | grep "not found" \
 		if (a !== 22 || b * 1e3 + c < 23004) throw new Error("Node " + process.version + " is not a fixed 22.x")'
 ENV NODE_VERSION=22.24.0
 
+# Dittofeed 0.23.0 ships Next.js 13.5.6, which has no fixed release for CVE-2026-44578. Drop this
+# once the upstream image has Next.js 15.5.16 or later.
+COPY patch-next-upgrade.cjs /tmp/
+RUN node /tmp/patch-next-upgrade.cjs /service && rm /tmp/patch-next-upgrade.cjs
+
 COPY --chmod=0755 railway-entrypoint.sh /railway-entrypoint.sh
 
 ENTRYPOINT ["/railway-entrypoint.sh"]
